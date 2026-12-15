@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Report - Laundry System</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav>
+        <div class="nav-brand">LaundryApp</div>
+        <div class="nav-links">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/transactions">Orders</a>
+            <a href="/customers">Customers</a>
+            <a href="/services">Services</a>
+            <% if (user.role === 'admin') { %>
+                <a href="/reports/finance" class="active">Reports</a>
+                <a href="/admin/users">Users</a>
+                <a href="/logs">Logs</a>
+            <% } %>
+            <a href="/logout" style="color: var(--danger-text);">Logout</a>
+        </div>
+        <div class="user-badge"><%= user.username %> (<%= label(user.role).toUpperCase() %>)</div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">Financial Report</h1>
+        </div>
+
+        <div class="grid-cards" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+            <div class="card">
+                <div class="card-label">Monthly Summary (<%= selectedMonth %>)</div>
+                <div class="card-value" style="color: var(--primary);">Rp <%= Number(monthlySummary.total_kas_masuk).toLocaleString('en-US') %></div>
+                <small style="color: var(--text-muted); display: block; margin-top: 0.35rem;">
+                    Total Sales: Rp <%= Number(monthlySummary.total_omset).toLocaleString('en-US') %><br>
+                    Total Orders: <%= monthlySummary.total_transaksi %>
+                </small>
+                <div style="margin-top: 1rem;">
+                    <a href="/reports/finance/export?type=monthly&period=<%= selectedMonth %>" class="btn" style="font-size: 0.8rem; width: 100%;">Download Monthly CSV</a>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-label">Yearly Summary (<%= selectedYear %>)</div>
+                <div class="card-value" style="color: var(--success-text);">Rp <%= Number(yearlySummary.total_kas_masuk).toLocaleString('en-US') %></div>
+                <small style="color: var(--text-muted); display: block; margin-top: 0.35rem;">
+                    Total Sales: Rp <%= Number(yearlySummary.total_omset).toLocaleString('en-US') %><br>
+                    Total Orders: <%= yearlySummary.total_transaksi %>
+                </small>
+                <div style="margin-top: 1rem;">
+                    <a href="/reports/finance/export?type=yearly&period=<%= selectedYear %>" class="btn btn-outline" style="font-size: 0.8rem; width: 100%;">Download Yearly CSV</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 1.25rem;">
+            <form action="/reports/finance" method="GET" style="display: flex; gap: 0.85rem; align-items: flex-end; flex-wrap: wrap;">
+                <div>
+                    <label style="font-size: 0.775rem; font-weight: 600; display: block; margin-bottom: 0.25rem;">Select Month:</label>
+                    <input type="month" name="month" class="form-control" value="<%= selectedMonth %>">
+                </div>
+                <div>
+                    <label style="font-size: 0.775rem; font-weight: 600; display: block; margin-bottom: 0.25rem;">Select Year:</label>
+                    <input type="number" name="year" class="form-control" value="<%= selectedYear %>" style="width: 110px;">
+                </div>
+                <button type="submit" class="btn btn-outline">Show</button>
+            </form>
+        </div>
+
+        <div class="table-card">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order No.</th>
+                            <th>Date</th>
+                            <th>Customer</th>
+                            <th>Total Price</th>
+                            <th>Paid</th>
+                            <th>Status</th>
+                            <th>Method</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (monthlyDetails.length === 0) { %>
+                            <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">No orders in this month.</td></tr>
+                        <% } %>
+                        <% monthlyDetails.forEach(t => { %>
+                            <tr>
+                                <td><b><%= t.no_transaksi %></b></td>
+                                <td><%= new Date(t.created_at).toLocaleDateString('en-GB', { dateStyle: 'medium' }) %></td>
+                                <td><%= t.nama_pelanggan %></td>
+                                <td>Rp <%= Number(t.total_harga).toLocaleString('en-US') %></td>
+                                <td>Rp <%= Number(t.nominal_dibayar).toLocaleString('en-US') %></td>
+                                <td><span class="badge badge-<%= t.status_pembayaran %>"><%= label(t.status_pembayaran).toUpperCase() %></span></td>
+                                <td><%= t.metode_pembayaran.toUpperCase() %></td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

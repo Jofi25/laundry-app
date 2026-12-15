@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activity Log - Laundry System</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav>
+        <div class="nav-brand">LaundryApp</div>
+        <div class="nav-links">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/transactions">Orders</a>
+            <a href="/customers">Customers</a>
+            <a href="/services">Services</a>
+            <% if (user.role === 'admin') { %>
+                <a href="/reports/finance">Reports</a>
+                <a href="/admin/users">Users</a>
+                <a href="/logs" class="active">Logs</a>
+            <% } %>
+            <a href="/logout" style="color: var(--danger-text);">Logout</a>
+        </div>
+        <div class="user-badge"><%= user.username %> (<%= label(user.role).toUpperCase() %>)</div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">User Activity Log</h1>
+            <a href="/dashboard" class="btn btn-outline">← Back to Dashboard</a>
+        </div>
+
+        <div class="table-card">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Username</th>
+                            <th>Activity</th>
+                            <th>IP Address</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (logs.length === 0) { %>
+                            <tr><td colspan="4" style="text-align: center; color: var(--text-muted);">No activity recorded yet.</td></tr>
+                        <% } %>
+                        <% logs.forEach(log => { %>
+                            <tr>
+                                <td style="white-space: nowrap;"><%= new Date(log.created_at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) %></td>
+                                <td><b><%= log.username %></b></td>
+                                <td><%= log.aktivitas %></td>
+                                <td><code style="background: var(--bg-main); padding: 0.2rem 0.5rem; border-radius: var(--radius-sm); font-size: 0.8rem; border: 1px solid var(--border);"><%= log.ip_address %></code></td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Customer - Laundry System</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav>
+        <div class="nav-brand">LaundryApp</div>
+        <div class="nav-links">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/transactions">Orders</a>
+            <a href="/customers" class="active">Customers</a>
+            <a href="/services">Services</a>
+            <% if (user.role === 'admin') { %>
+                <a href="/reports/finance">Reports</a>
+                <a href="/admin/users">Users</a>
+                <a href="/logs">Logs</a>
+            <% } %>
+            <a href="/logout" style="color: var(--danger);">Logout</a>
+        </div>
+        <div class="user-badge"><%= user.username %> (<%= label(user.role).toUpperCase() %>)</div>
+    </nav>
+
+    <div class="container">
+        <div class="form-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h2 style="font-size: 1.25rem; font-weight: 700;">Add New Customer</h2>
+                <a href="/customers" class="btn btn-outline" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;">← Back</a>
+            </div>
+
+            <form action="/customers/add" method="POST">
+                <% if (typeof error !== 'undefined' && error) { %>
+                    <div style="background: var(--danger-bg); color: var(--danger-text); padding: 0.75rem; border-radius: var(--radius-sm); margin-bottom: 1.25rem; font-size: 0.85rem; border: 1px solid var(--border-hover);">
+                        <%= error %>
+                    </div>
+                <% } %>
+
+                <div class="form-group">
+                    <label>Full Name *</label>
+                    <input type="text" name="nama" class="form-control" placeholder="Enter the customer's name" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone (WhatsApp) *</label>
+                    <input type="text" name="no_hp" class="form-control" placeholder="Example: 08123456789" required>
+                </div>
+                <div class="form-group">
+                    <label>Address *</label>
+                    <textarea name="alamat" class="form-control" rows="3" placeholder="Enter the full address" required></textarea>
+                </div>
+                <button type="submit" class="btn" style="width: 100%; justify-content: center; margin-top: 1rem;">Save Customer</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Laundry System</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <nav>
+        <div class="nav-brand">LaundryApp</div>
+        <div class="nav-links">
+            <a href="/dashboard" class="active">Dashboard</a>
+            <a href="/transactions">Orders</a>
+            <a href="/customers">Customers</a>
+            <a href="/services">Services</a>
+            <% if (user.role === 'admin') { %>
+                <a href="/reports/finance">Reports</a>
+                <a href="/admin/users">Users</a>
+                <a href="/logs">Logs</a>
+            <% } %>
+            <a href="/logout" style="color: var(--danger-text);">Logout</a>
+        </div>
+        <div class="user-badge">Hello, <b><%= user.username %></b> (<%= label(user.role).toUpperCase() %>)</div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">Dashboard Overview</h1>
+        </div>
+
+        <!-- 6 Cards Grid Responsif -->
+        <div class="grid-cards">
+            <div class="card">
+                <div class="card-label">Income Today</div>
+                <div class="card-value">Rp <%= Number(metrics.pendapatanHariIni).toLocaleString('en-US') %></div>
+            </div>
+            <div class="card">
+                <div class="card-label">Orders Today</div>
+                <div class="card-value"><%= metrics.transaksiHariIni %></div>
+            </div>
+            <div class="card">
+                <div class="card-label">Income This Month</div>
+                <div class="card-value">Rp <%= Number(metrics.pendapatanBulanIni).toLocaleString('en-US') %></div>
+            </div>
+            <div class="card">
+                <div class="card-label">Laundry Not Started</div>
+                <div class="card-value" style="color: var(--danger-text);"><%= metrics.belumDiproses %></div>
+            </div>
+            <div class="card">
+                <div class="card-label">Laundry in Progress</div>
+                <div class="card-value" style="color: var(--warning-text);"><%= metrics.diproses %></div>
+            </div>
+            <div class="card">
+                <div class="card-label">Laundry Ready for Pickup</div>
+                <div class="card-value" style="color: var(--primary);"><%= metrics.belumDiambil %></div>
+            </div>
+        </div>
+
+        <!-- Grafik Pendapatan -->
+        <div class="card" style="padding: 1.25rem;">
+            <h3 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 1rem; color: var(--text-main);">Income Chart</h3>
+            <div style="position: relative; height: 300px; width: 100%;">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const rawData = <%- grafikData %>;
+        const labels = rawData.map(item => item.tanggal.split('T')[0]);
+        const totals = rawData.map(item => item.total);
+
+        const ctx = document.getElementById('revenueChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Income (Rp)',
+                    data: totals,
+                    borderColor: '#6366f1',
+                    backgroundColor: 'rgba(99, 102, 241, 0.08)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: 4,
+                    pointBackgroundColor: '#6366f1'
+                }]
+            },
+            options: {
+                locale: 'en-US',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { display: false } },
+                    y: { grid: { color: '#f1f5f9' } }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

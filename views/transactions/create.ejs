@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Order - Laundry System</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav>
+        <div class="nav-brand">LaundryApp</div>
+        <div class="nav-links">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/transactions" class="active">Orders</a>
+            <a href="/customers">Customers</a>
+            <a href="/services">Services</a>
+            <% if (user.role === 'admin') { %>
+                <a href="/reports/finance">Reports</a>
+                <a href="/admin/users">Users</a>
+                <a href="/logs">Logs</a>
+                <% } %>
+            <a href="/logout" style="color: var(--danger);">Logout</a>
+        </div>
+        <div class="user-badge"><%= user.username %> (<%= label(user.role).toUpperCase() %>)</div>
+    </nav>
+
+    <div class="container" style="max-width: 800px;">
+        <div class="page-header">
+            <h1 class="page-title">Create New Order</h1>
+            <a href="/transactions" class="btn btn-outline">Back</a>
+        </div>
+
+        <form action="/transactions/create" method="POST" onsubmit="return validateTrxForm()">
+            <!-- Section 1: Pelanggan -->
+            <div class="card" style="margin-bottom: 1.5rem;">
+                <h3 style="font-size: 1rem; margin-bottom: 1rem; color: var(--primary);">1. Customer Details</h3>
+                <div style="margin-bottom: 1rem;">
+                    <label><input type="radio" id="opt_exist" name="customer_option" value="exist" checked onclick="toggleCustomer()"> Existing Customer</label> &nbsp;
+                    <label><input type="radio" id="opt_new" name="customer_option" value="new" onclick="toggleCustomer()"> New Customer</label>
+                </div>
+
+                <div id="section_exist" class="form-group">
+                    <select name="customer_id" class="form-control">
+                        <% customers.forEach(c => { %>
+                            <option value="<%= c.id %>"><%= c.nama %> - <%= c.no_hp %></option>
+                        <% }) %>
+                    </select>
+                </div>
+
+                <div id="section_new" style="display: none;">
+                    <div class="form-group"><input type="text" name="nama_baru" class="form-control" placeholder="Full Name"></div>
+                    <div class="form-group"><input type="text" name="no_hp_baru" class="form-control" placeholder="WhatsApp Number"></div>
+                    <div class="form-group"><textarea name="alamat_baru" class="form-control" placeholder="Full Address"></textarea></div>
+                </div>
+            </div>
+
+            <!-- Section 2: Layanan -->
+            <div class="card" style="margin-bottom: 1.5rem;">
+                <h3 style="font-size: 1rem; margin-bottom: 1rem; color: var(--primary);">2. Services</h3>
+                <div id="items_container">
+                    <div class="form-group" style="display: flex; gap: 0.5rem;">
+                        <select name="items[0][service_id]" class="form-control" required style="flex: 2;">
+                            <option value="">-- Select a Service --</option>
+                            <% services.forEach(s => { %>
+                                <option value="<%= s.id %>"><%= s.nama_layanan %> (Rp <%= Number(s.harga).toLocaleString('en-US') %>/<%= s.satuan %>)</option>
+                            <% }) %>
+                        </select>
+                        <input type="number" step="0.1" name="items[0][jumlah]" class="form-control" placeholder="Qty/Kg" required style="flex: 1;">
+                    </div>
+                </div>
+                <button type="button" class="btn btn-outline" onclick="addItemRow()" style="font-size: 0.8rem;">+ Add Item</button>
+            </div>
+
+            <!-- Section 3: Pembayaran -->
+            <div class="card" style="margin-bottom: 1.5rem;">
+                <h3 style="font-size: 1rem; margin-bottom: 1rem; color: var(--primary);">3. Payment</h3>
+                <div class="form-group">
+                    <label>Payment Status</label>
+                    <select name="status_pembayaran" class="form-control" required>
+                        <option value="lunas">Paid</option>
+                        <option value="dp">Deposit</option>
+                        <option value="belum_lunas">Unpaid</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Payment Method</label>
+                    <select name="metode_pembayaran" class="form-control" required>
+                        <option value="cash">Cash</option>
+                        <option value="qris">QRIS</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Amount Paid (Rp)</label>
+                    <input type="number" name="nominal_dibayar" class="form-control" placeholder="0" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn" style="width: 100%; justify-content: center; padding: 0.8rem;">Process Order & Print Invoice</button>
+        </form>
+    </div>
+
+    <script>
+        function validateTrxForm() {
+            const isNewCustomer = document.getElementById('opt_new').checked;
+            if (isNewCustomer) {
+                const nama = document.querySelector('input[name="nama_baru"]').value.trim();
+                const hp = document.querySelector('input[name="no_hp_baru"]').value.trim();
+                const alamat = document.querySelector('textarea[name="alamat_baru"]').value.trim();
+
+                if (!nama || !hp || !alamat) {
+                    alert('Please fill in all the new customer details!');
+                    return false;
+                }
+            }
+
+            const nominal = document.querySelector('input[name="nominal_dibayar"]').value;
+            if (nominal === '' || parseFloat(nominal) < 0) {
+                alert('Please enter a valid payment amount!');
+                return false;
+            }
+
+            return true;
+        }
+    </script>
+
+    <script>
+        let itemIndex = 1;
+        const servicesData = <%- JSON.stringify(services) %>;
+
+        function toggleCustomer() {
+            const isExist = document.getElementById('opt_exist').checked;
+            document.getElementById('section_exist').style.display = isExist ? 'block' : 'none';
+            document.getElementById('section_new').style.display = isExist ? 'none' : 'block';
+        }
+
+        function addItemRow() {
+            const container = document.getElementById('items_container');
+            const row = document.createElement('div');
+            row.className = 'form-group';
+            row.style.display = 'flex';
+            row.style.gap = '0.5rem';
+
+            let options = '<option value="">-- Select a Service --</option>';
+            servicesData.forEach(s => {
+                options += `<option value="${s.id}">${s.nama_layanan} (Rp ${Number(s.harga).toLocaleString('en-US')}/${s.satuan})</option>`;
+            });
+
+            row.innerHTML = `
+                <select name="items[${itemIndex}][service_id]" class="form-control" required style="flex: 2;">${options}</select>
+                <input type="number" step="0.1" name="items[${itemIndex}][jumlah]" class="form-control" placeholder="Qty/Kg" required style="flex: 1;">
+                <button type="button" class="btn btn-danger" onclick="this.parentElement.remove()" style="padding: 0 0.5rem;">X</button>
+            `;
+            container.appendChild(row);
+            itemIndex++;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# Dependensi
+node_modules/
+
+# Konfigurasi dan rahasia
+.env
+.env.*
+!.env.example
+
+# Data
+*.csv
+*.sql
+!database/schema.sql
+
+# Log dan file sistem
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

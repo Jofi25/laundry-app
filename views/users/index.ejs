@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Users - Laundry System</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav>
+        <div class="nav-brand">LaundryApp</div>
+        <div class="nav-links">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/transactions">Orders</a>
+            <a href="/customers">Customers</a>
+            <a href="/services">Services</a>
+            <% if (user.role === 'admin') { %>
+                <a href="/reports/finance">Reports</a>
+                <a href="/admin/users" class="active">Users</a>
+                <a href="/logs">Logs</a>
+            <% } %>
+            <a href="/logout" style="color: var(--danger-text);">Logout</a>
+        </div>
+        <div class="user-badge"><%= user.username %> (<%= label(user.role).toUpperCase() %>)</div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">Manage User Access</h1>
+            <a href="/admin/users/add" class="btn">+ Add User</a>
+        </div>
+
+        <div class="table-card">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Username</th>
+                            <th>Role / Access</th>
+                            <th>Created</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% users.forEach(u => { %>
+                            <tr>
+                                <td><b>USR-<%= u.id %></b></td>
+                                <td><%= u.username %></td>
+                                <td><span class="badge <%= u.role === 'admin' ? 'badge-lunas' : 'badge-diproses' %>"><%= label(u.role).toUpperCase() %></span></td>
+                                <td><%= new Date(u.created_at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) %></td>
+                                <td>
+                                    <% if (u.id !== user.id) { %>
+                                        <form action="/admin/users/delete/<%= u.id %>" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to remove access for user <%= u.username %>?')">
+                                            <button type="submit" class="btn btn-danger" style="padding: 0.25rem 0.6rem; font-size: 0.75rem;">Remove Access</button>
+                                        </form>
+                                    <% } else { %>
+                                        <span style="font-size: 0.75rem; color: var(--text-muted); font-style: italic;">Your account</span>
+                                    <% } %>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

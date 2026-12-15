@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Service - Laundry System</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav>
+        <div class="nav-brand">LaundryApp</div>
+        <div class="nav-links">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/transactions">Orders</a>
+            <a href="/customers">Customers</a>
+            <a href="/services" class="active">Services</a>
+            <% if (user.role === 'admin') { %>
+                <a href="/reports/finance">Reports</a>
+                <a href="/admin/users">Users</a>
+                <a href="/logs">Logs</a>
+            <% } %>
+            <a href="/logout" style="color: var(--danger);">Logout</a>
+        </div>
+        <div class="user-badge"><%= user.username %> (<%= label(user.role).toUpperCase() %>)</div>
+    </nav>
+
+    <div class="container">
+        <div class="form-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h2 style="font-size: 1.25rem; font-weight: 700;">Edit Service</h2>
+                <a href="/services" class="btn btn-outline" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;">← Back</a>
+            </div>
+
+            <form action="/services/edit/<%= service.id %>" method="POST">
+                <div class="form-group">
+                    <label>Service Name</label>
+                    <input type="text" name="nama_layanan" class="form-control" value="<%= service.nama_layanan %>" required>
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select name="kategori" class="form-control" required>
+                        <option value="kilogram" <%= service.kategori === 'kilogram' ? 'selected' : '' %>>By Weight</option>
+                        <option value="satuan" <%= service.kategori === 'satuan' ? 'selected' : '' %>>By Item</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Price (Rp)</label>
+                    <input type="number" name="harga" class="form-control" value="<%= service.harga %>" required>
+                </div>
+                <div class="form-group">
+                    <label>Unit</label>
+                    <input type="text" name="satuan" class="form-control" value="<%= service.satuan %>" required>
+                </div>
+                <div class="form-group">
+                    <label>Estimated Time (Days)</label>
+                    <input type="number" name="estimasi_hari" class="form-control" value="<%= service.estimasi_hari %>" required>
+                </div>
+                <div class="form-group">
+                    <label>Service Status</label>
+                    <select name="status" class="form-control">
+                        <option value="aktif" <%= service.status === 'aktif' ? 'selected' : '' %>>Active</option>
+                        <option value="nonaktif" <%= service.status === 'nonaktif' ? 'selected' : '' %>>Inactive</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn" style="width: 100%; justify-content: center; margin-top: 1rem;">Update Service</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

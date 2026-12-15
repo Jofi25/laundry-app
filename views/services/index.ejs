@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Services - Laundry System</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav>
+        <div class="nav-brand">LaundryApp</div>
+        <div class="nav-links">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/transactions">Orders</a>
+            <a href="/customers">Customers</a>
+            <a href="/services" class="active">Services</a>
+            <% if (user.role === 'admin') { %>
+                <a href="/reports/finance">Reports</a>
+                <a href="/admin/users">Users</a>
+                <a href="/logs">Logs</a>
+            <% } %>
+            <a href="/logout" style="color: var(--danger-text);">Logout</a>
+        </div>
+        <div class="user-badge"><%= user.username %> (<%= label(user.role).toUpperCase() %>)</div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">Laundry Services</h1>
+            <% if (user.role === 'admin') { %>
+                <a href="/services/add" class="btn">+ New Service</a>
+            <% } %>
+        </div>
+
+        <div class="table-card">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Service Name</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Estimate</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% services.forEach(s => { %>
+                            <tr>
+                                <td><b><%= s.nama_layanan %></b></td>
+                                <td><%= label(s.kategori) %></td>
+                                <td>Rp <%= Number(s.harga).toLocaleString('en-US') %> / <%= s.satuan %></td>
+                                <td><%= s.estimasi_hari %> <%= Number(s.estimasi_hari) === 1 ? 'Day' : 'Days' %></td>
+                                <td><span class="badge badge-<%= s.status %>"><%= label(s.status).toUpperCase() %></span></td>
+                                <td>
+                                    <div style="display: flex; gap: 0.35rem;">
+                                        <a href="/services/detail/<%= s.id %>" class="btn btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Details</a>
+                                        <% if (user.role === 'admin') { %>
+                                            <a href="/services/edit/<%= s.id %>" class="btn btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Edit</a>
+                                        <% } %>
+                                    </div>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
